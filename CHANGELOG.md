@@ -6,6 +6,22 @@ Format changelog ini mengacu pada [Keep a Changelog](https://keepachangelog.com/
 
 ---
 
+## [1.2.1] - 2026-12-30
+
+### Keamanan (Security)
+- **Menutup seluruh temuan `npm audit` (0 vulnerabilities)**:
+  - Upgrade `vitest` dari `^3.2.7` ke `^5.1.2` untuk mengatasi advisory pada `@vitest/mocker` dan `tinypool`.
+  - Perbaikan versi `esbuild` melalui `npm audit fix`.
+
+### Diubah & Ditingkatkan
+- **Pembaruan Dependensi**:
+  - `@types/node` ke `26.6.12`.
+  - `tsx` ke `4.23.18`.
+  - `vitest` ke `^5.1.2`.
+- Build dan seluruh `13/13` unit test lulus 100%.
+
+---
+
 ## [1.2.0] - 2026-10-15
 
 ### Diubah & Ditingkatkan
