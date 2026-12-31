@@ -53,7 +53,8 @@ Meskipun mempertahankan kompatibilitas gaya sintaks pustaka PHP (`sekolah()`, `p
 3. **Paginasi Otomatis & Streaming Async Generator**:
    - Penarikan ribuan data siswa/guru dapat dilakukan secara otomatis melalui `fetchAllPesertaDidik()` atau di-*stream* bertahap menggunakan Async Generator `iteratePesertaDidik()` tanpa perlu menyusun logika *looping* manual.
 4. **Dukungan Operasi Tulis (HTTP POST) & Endpoint Tambahan**:
-   - Menyediakan metode pengiriman data via HTTP POST (`postNilai`, `postMatevRapor`, `post`) serta endpoint referensi tambahan seperti `getMataPelajaran` dan `getMatevNilai`.
+   - Menyediakan metode pengiriman data via HTTP POST (`postNilai`, `postNilaiBatch`, `postMatevRapor`, `post`) serta endpoint referensi tambahan seperti `getMataPelajaran` dan `getMatevNilai`.
+   - `postNilaiBatch(rows, { semester_id, chunkSize: 50, concurrency: 2, retries: 2, onProgress })` mempercepat pengiriman nilai e-Rapor ke WebService resmi Dapodik (`5774`).
 5. **Zero External Dependencies**:
    - Menggunakan *native fetch* standar JavaScript modern tanpa ketergantungan paket HTTP eksternal, menghasilkan ukuran package yang sangat ringan (< 15 KB) serta kompatibel di Node.js (>= 18), Bun, Deno, maupun Edge/Serverless runtime.
 6. **Manajemen Error Hierarkis & Timeout Otomatis**:
