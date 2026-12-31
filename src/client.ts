@@ -335,6 +335,102 @@ export class DapodikClient {
   }
 
   /**
+   * Mengirim Nilai Rapor secara batch/chunked dengan concurrency terbatas dan retry otomatis.
+   */
+  async postNilaiBatch(
+    rows: any[],
+    options: {
+      semester_id?: string;
+      table?: 'rapor' | string;
+      chunkSize?: number;
+      concurrency?: number;
+      retries?: number;
+      onProgress?: (completedChunks: number, totalChunks: number, chunkIndex: number, ok: boolean) => void;
+    } = {}
+  ): Promise<{
+    totalRows: number;
+    chunkSize: number;
+    chunksTotal: number;
+    chunksSucceeded: number;
+    chunksFailed: number;
+    errors: Array<{ chunkIndex: number; error: string }>;
+  }> {
+    if (!Array.isArray(rows) || rows.length === 0) {
+      return {
+        totalRows: 0,
+        chunkSize: options.chunkSize ?? 50,
+        chunksTotal: 0,
+        chunksSucceeded: 0,
+        chunksFailed: 0,
+        errors: [],
+      };
+    }
+
+    const chunkSize = Math.min(Math.max(options.chunkSize ?? 50, 1), 200);
+    const concurrency = Math.min(Math.max(options.concurrency ?? 2, 1), 4);
+    const retries = Math.min(Math.max(options.retries ?? 2, 0), 5);
+    const table = options.table ?? 'rapor';
+    const params: { semester_id?: string; table: string } = { table };
+    if (options.semester_id) params.semester_id = options.semester_id;
+
+    const chunks: any[][] = [];
+    for (let i = 0; i < rows.length; i += chunkSize) {
+      chunks.push(rows.slice(i, i + chunkSize));
+    }
+
+    let nextIndex = 0;
+    let completed = 0;
+    let succeeded = 0;
+    let failed = 0;
+    const errors: Array<{ chunkIndex: number; error: string }> = [];
+
+    const worker = async () => {
+      while (true) {
+        const idx = nextIndex++;
+        if (idx >= chunks.length) break;
+
+        let ok = false;
+        let lastErr = '';
+        for (let attempt = 0; attempt <= retries; attempt++) {
+          try {
+            await this.postNilai(chunks[idx], params);
+            ok = true;
+            break;
+          } catch (err: any) {
+            lastErr = err?.message || String(err);
+            // Jangan retry error autentikasi
+            if (err instanceof DapodikAuthError) break;
+            if (attempt < retries) {
+              await new Promise((resolve) => setTimeout(resolve, (attempt + 1) * 300));
+            }
+          }
+        }
+
+        completed++;
+        if (ok) {
+          succeeded++;
+        } else {
+          failed++;
+          errors.push({ chunkIndex: idx, error: lastErr });
+        }
+        options.onProgress?.(completed, chunks.length, idx, ok);
+      }
+    };
+
+    const workers = Array.from({ length: Math.min(concurrency, chunks.length) }, () => worker());
+    await Promise.all(workers);
+
+    return {
+      totalRows: rows.length,
+      chunkSize,
+      chunksTotal: chunks.length,
+      chunksSucceeded: succeeded,
+      chunksFailed: failed,
+      errors,
+    };
+  }
+
+  /**
    * Memanggil endpoint kustom/tambahan WebService Dapodik
    */
   async customRequest<T = any>(

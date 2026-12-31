@@ -6,6 +6,13 @@ Format changelog ini mengacu pada [Keep a Changelog](https://keepachangelog.com/
 
 ---
 
+## [1.3.0] - 2026-12-31
+
+### Ditambahkan
+- **`postNilaiBatch(rows, options?)`**: Pengiriman nilai e-Rapor secara batch/chunked (`chunkSize` default 50, `concurrency` default 2, `retries` default 2, callback `onProgress`) untuk mempercepat sinkronisasi ke WebService Dapodik `5774`.
+
+---
+
 ## [1.2.1] - 2026-12-30
 
 ### Keamanan (Security)

@@ -282,4 +282,22 @@ describe('Pagination Helpers', () => {
     const aliasResult = await client.prasarana();
     expect(aliasResult.rows[0].id_tanah).toBe('t-1');
   });
+
+  it('harus mengirim postNilaiBatch() secara chunked dan concurrency terbatas', async () => {
+    const mockFetch = vi.fn().mockImplementation(async () => {
+      return new Response(JSON.stringify({ status: 'success' }), { status: 200 });
+    });
+
+    const client = new DapodikClient({ ...sampleConfig, fetch: mockFetch });
+    const summary = await client.postNilaiBatch(
+      [{ n: 1 }, { n: 2 }, { n: 3 }, { n: 4 }, { n: 5 }],
+      { chunkSize: 2, concurrency: 2, semester_id: '20261' }
+    );
+
+    expect(mockFetch).toHaveBeenCalledTimes(3);
+    expect(summary.totalRows).toBe(5);
+    expect(summary.chunksTotal).toBe(3);
+    expect(summary.chunksSucceeded).toBe(3);
+    expect(summary.chunksFailed).toBe(0);
+  });
 });
